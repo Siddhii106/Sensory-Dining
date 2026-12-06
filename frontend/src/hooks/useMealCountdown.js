@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export function useMealCountdown(serverRemainingMs) {
+export function useMealCountdown(serveremainingMs) {
     const [remainingMs, setRemainingMs] = useState(serverRemainingMs);
 
     useEffect(() => {
