@@ -1,29 +1,22 @@
 import { useEffect, useState } from "react";
 
-export function useMealCountdown(serveremainingMs) {
-    const [remainingMs, setRemainingMs] = useState(serverRemainingMs);
+export function useMealCountdown(remainingMs) {
+    const [anchor, setAnchor] = useState(() => ({
+        source: remainingMs,
+        endAt: Date.now() + remainingMs,
+    }));
+    const [, setTick] = useState(0);
+
+    if (anchor.source !== remainingMs) {
+        setAnchor({ source: remainingMs, endAt: Date.now() + remainingMs });
+    }
 
     useEffect(() => {
-        const endsAt = Date.now() + serverRemainingMs;
-        const updateRemaining = () => {
-            const remaining = Math.max(0, endsAt - Date.now());
-            setRemainingMs(remaining);
-            return remaining;
-        };
+        const id = setInterval(() => setTick((t) => t + 1), 1000);
+        return () => clearInterval(id);
+    }, []);
 
-        const intervalId = setInterval(() => {
-            if (updateRemaining() === 0) {
-                clearInterval(intervalId);
-            }
-        }, 1000);
-        if (updateRemaining() === 0) {
-            clearInterval(intervalId);
-        }
-
-        return () => clearInterval(intervalId);
-    }, [serverRemainingMs]);
-
-    return remainingMs;
+    return Math.max(0, anchor.endAt - Date.now());
 }
 
 export function formatDuration(ms) {
